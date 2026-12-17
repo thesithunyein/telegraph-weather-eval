@@ -1,0 +1,314 @@
+[
+  {
+    "place": "Mandalay, Myanmar",
+    "station": "BMM00048042",
+    "name": "MANDALAY",
+    "km": 2.5,
+    "lat": 21.983,
+    "lon": 96.1
+  },
+  {
+    "place": "Karachi, Pakistan",
+    "station": "PKM00041780",
+    "name": "JINNAH INTL",
+    "km": 16.1,
+    "lat": 24.907,
+    "lon": 67.161
+  },
+  {
+    "place": "Tokyo, Japan",
+    "station": "JA000047670",
+    "name": "YOKOHAMA",
+    "km": 27.7,
+    "lat": 35.433,
+    "lon": 139.65
+  },
+  {
+    "place": "Berlin, Germany",
+    "station": "GME00111445",
+    "name": "BERLIN-TEMPELHOF",
+    "km": 5.8,
+    "lat": 52.4683,
+    "lon": 13.4039
+  },
+  {
+    "place": "Oslo, Norway",
+    "station": "NOM00001492",
+    "name": "OSLO BLINDERN",
+    "km": 4,
+    "lat": 59.9428,
+    "lon": 10.7206
+  },
+  {
+    "place": "Reykjavik, Iceland",
+    "station": "IC000004030",
+    "name": "REYKJAVIK",
+    "km": 3.1,
+    "lat": 64.1269,
+    "lon": -21.9025
+  },
+  {
+    "place": "New York, United States",
+    "station": "USW00094728",
+    "name": "NY CITY CNTRL PARK",
+    "km": 8.4,
+    "lat": 40.7789,
+    "lon": -73.9692
+  },
+  {
+    "place": "Houston, United States",
+    "station": "USW00012918",
+    "name": "HOUSTON WILLIAM P HOBBY AP",
+    "km": 15.3,
+    "lat": 29.6458,
+    "lon": -95.2822
+  },
+  {
+    "place": "Denver, United States",
+    "station": "USC00052223",
+    "name": "DENVER WATER DEPT",
+    "km": 2,
+    "lat": 39.7294,
+    "lon": -105.0086
+  },
+  {
+    "place": "Seattle, United States",
+    "station": "USW00024234",
+    "name": "SEATTLE BOEING FLD",
+    "km": 7.3,
+    "lat": 47.5456,
+    "lon": -122.3147
+  },
+  {
+    "place": "Toronto, Canada",
+    "station": "CAN06158355",
+    "name": "TORONTO CITY",
+    "km": 2.5,
+    "lat": 43.6667,
+    "lon": -79.4
+  },
+  {
+    "place": "Sydney, Australia",
+    "station": "ASN00066037",
+    "name": "SYDNEY AIRPORT AMO",
+    "km": 9.2,
+    "lat": -33.9465,
+    "lon": 151.1731
+  },
+  {
+    "place": "Darwin, Australia",
+    "station": "ASN00014015",
+    "name": "DARWIN AIRPORT",
+    "km": 7,
+    "lat": -12.4239,
+    "lon": 130.8925
+  },
+  {
+    "place": "Myitkyina, Myanmar",
+    "station": "BMM00048008",
+    "name": "MYITKYINA",
+    "km": 1.4,
+    "lat": 25.367,
+    "lon": 97.4
+  },
+  {
+    "place": "Miami, United States",
+    "station": "USC00081306",
+    "name": "CAPE FLORIDA",
+    "km": 10.3,
+    "lat": 25.6719,
+    "lon": -80.1567
+  },
+  {
+    "place": "Phoenix, United States",
+    "station": "USW00023183",
+    "name": "PHOENIX AP",
+    "km": 6.6,
+    "lat": 33.4278,
+    "lon": -112.0036
+  },
+  {
+    "place": "Alice Springs, Australia",
+    "station": "ASN00015590",
+    "name": "ALICE SPRINGS AIRPORT",
+    "km": 10.6,
+    "lat": -23.7951,
+    "lon": 133.889
+  },
+  {
+    "place": "Fairbanks, United States",
+    "station": "USC00500490",
+    "name": "AURORA",
+    "km": 1.7,
+    "lat": 64.8553,
+    "lon": -147.7217
+  },
+  {
+    "place": "Anchorage, United States",
+    "station": "USW00026409",
+    "name": "ANCHORAGE MERRILL FLD",
+    "km": 2.3,
+    "lat": 61.2164,
+    "lon": -149.8572
+  },
+  {
+    "place": "Nuuk, Greenland",
+    "station": "GL000004250",
+    "name": "NUUK",
+    "km": 3.3,
+    "lat": 64.1667,
+    "lon": -51.75
+  },
+  {
+    "place": "Tromso, Norway",
+    "station": "NO000001026",
+    "name": "TROMSO",
+    "km": 1.3,
+    "lat": 69.6539,
+    "lon": 18.9281
+  },
+  {
+    "place": "Longyearbyen, Svalbard",
+    "station": "SV000001008",
+    "name": "SVALBARD AIRPORT",
+    "km": 5.3,
+    "lat": 78.25,
+    "lon": 15.4667
+  },
+  {
+    "place": "Helsinki, Finland",
+    "station": "FI000000304",
+    "name": "HELSINKI KAISANIEMI AWS",
+    "km": 0.7,
+    "lat": 60.1667,
+    "lon": 24.95
+  },
+  {
+    "place": "Montreal, Canada",
+    "station": "CAN07024745",
+    "name": "MCTAVISH",
+    "km": 0.9,
+    "lat": 45.5047,
+    "lon": -73.5792
+  },
+  {
+    "place": "Chicago, United States",
+    "station": "USW00014819",
+    "name": "CHICAGO MIDWAY AP",
+    "km": 14.9,
+    "lat": 41.7842,
+    "lon": -87.7553
+  },
+  {
+    "place": "Honolulu, United States",
+    "station": "USC00516128",
+    "name": "MANOA LYON ARBO 785.2",
+    "km": 6.5,
+    "lat": 21.3331,
+    "lon": -157.8025
+  },
+  {
+    "place": "Paris, France",
+    "station": "FRM00007149",
+    "name": "ORLY",
+    "km": 16.1,
+    "lat": 48.7167,
+    "lon": 2.3842
+  },
+  {
+    "place": "Paris, Texas, United States",
+    "station": "USC00416794",
+    "name": "PARIS",
+    "km": 1.6,
+    "lat": 33.6744,
+    "lon": -95.5586
+  },
+  {
+    "place": "Tbilisi, Georgia (the country)",
+    "station": "GG000037541",
+    "name": "MUHRANI",
+    "km": 29.2,
+    "lat": 41.933,
+    "lon": 44.583
+  },
+  {
+    "place": "Atlanta, Georgia (US state)",
+    "station": "USW00003888",
+    "name": "ATLANTA FULTON CO AP",
+    "km": 12.8,
+    "lat": 33.7775,
+    "lon": -84.5247
+  },
+  {
+    "place": "Portland, Oregon, United States",
+    "station": "USC00356749",
+    "name": "PORTLAND KGW-TV",
+    "km": 0.8,
+    "lat": 45.5181,
+    "lon": -122.6894
+  },
+  {
+    "place": "Portland, Maine, United States",
+    "station": "USW00014764",
+    "name": "PORTLAND JETPORT",
+    "km": 4.1,
+    "lat": 43.6425,
+    "lon": -70.3045
+  },
+  {
+    "place": "San Jose, California, United States",
+    "station": "USC00047821",
+    "name": "SAN JOSE",
+    "km": 3.7,
+    "lat": 37.3594,
+    "lon": -121.9244
+  },
+  {
+    "place": "Cordoba, Spain",
+    "station": "SP000008410",
+    "name": "CORDOBA AEROPUERTO",
+    "km": 7.7,
+    "lat": 37.8442,
+    "lon": -4.8458
+  },
+  {
+    "place": "Hyderabad, Pakistan",
+    "station": "PKM00041764",
+    "name": "HYDERABAD AIRPORT",
+    "km": 6,
+    "lat": 25.383,
+    "lon": 68.417
+  },
+  {
+    "place": "Perth, Australia",
+    "station": "ASN00009225",
+    "name": "PERTH METRO",
+    "km": 3.6,
+    "lat": -31.9192,
+    "lon": 115.8728
+  },
+  {
+    "place": "Perth, Scotland",
+    "station": "UKE00105642",
+    "name": "MYLNEFIELD",
+    "km": 22.8,
+    "lat": 56.45,
+    "lon": -3.07
+  },
+  {
+    "place": "Kingston, Jamaica",
+    "station": "JMM00078397",
+    "name": "NORMAN MANLEY INTL",
+    "km": 3.8,
+    "lat": 17.936,
+    "lon": -76.788
+  },
+  {
+    "place": "Kingston, Ontario, Canada",
+    "station": "CAN06104142",
+    "name": "KINGSTON CLIMATE",
+    "km": 8.7,
+    "lat": 44.2233,
+    "lon": -76.5994
+  }
+]

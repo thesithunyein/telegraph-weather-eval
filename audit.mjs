@@ -15,7 +15,8 @@ const read = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filt
 const batches = [
   { name: 'batch 1', rows: read(path.join(DIR, 'out', 'rows.jsonl')), cache: 'cache', f: '.forecast', o: '.observed', start: '2024-02-01', end: '2025-10-31' },
   { name: 'batch 2', rows: read(path.join(DIR, 'out', 'batch2-rows.jsonl')), cache: 'cache2', f: '.f', o: '.o', start: '2024-11-01', end: '2025-10-31' },
-]
+  { name: 'batch 3', rows: read(path.join(DIR, 'out', 'batch3-rows.jsonl')), cache: 'cache2', f: '.f', o: '.o', start: '2024-11-01', end: '2025-10-31', station: true },
+].filter(b => b.rows.length)
 const all = batches.flatMap(b => b.rows.map(r => ({ ...r, batch: b })))
 if (!all.length) { console.error('No rows found in out/. Run build.mjs and build2.mjs first.'); process.exit(1) }
 console.log(`Auditing ${all.length} rows (${batches.map(b => `${b.name}: ${b.rows.length}`).join(', ')})`)
@@ -49,10 +50,16 @@ for (let i = 0; i < G.length; i++) {
 }
 const sorted = [...nearest].sort((a, b) => a - b), q = p => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))]
 const exactDup = all.length - new Set(all.map(r => norm(r.prompt))).size
-const placeOf = r => { const u = new URL(r.provenance.source_url); return places.get(`${+u.searchParams.get('latitude')},${+u.searchParams.get('longitude')}`) || `${u.searchParams.get('latitude')},${u.searchParams.get('longitude')}` }
-const dateOf = r => new URL(r.provenance.source_url).searchParams.get('start_date')
+const stationPlaces = fs.existsSync(path.join(DIR, 'out', 'batch3-stations.json')) ? JSON.parse(fs.readFileSync(path.join(DIR, 'out', 'batch3-stations.json'), 'utf8')) : []
+const isStation = r => /^Station record:/.test(r.truth)
+const stationIdOf = r => new URL(r.provenance.source_url).searchParams.get('stations')
+const placeOf = r => { const u = new URL(r.provenance.source_url)
+  if (u.searchParams.get('stations')) { const opts = stationPlaces.filter(x => x.station === u.searchParams.get('stations')); return (opts.find(x => r.truth.includes(`from ${x.place.split(',')[0]})`)) || opts[0])?.place || u.searchParams.get('stations') }
+  return places.get(`${+u.searchParams.get('latitude')},${+u.searchParams.get('longitude')}`) || `${u.searchParams.get('latitude')},${u.searchParams.get('longitude')}` }
+const dateOf = r => { const p = new URL(r.provenance.source_url).searchParams; return p.get('start_date') || p.get('startDate') }
 const kindOf = r => {
   const t = r.truth
+  if (isStation(r)) return /daily high/.test(t.slice(0, 40)) ? 'station-referenced: daily high' : /daily low/.test(t.slice(0, 40)) ? 'station-referenced: daily low' : 'station-referenced: rain'
   if (/ in = /.test(t)) return 'unit conversion (in → mm)'
   if (/ °F = /.test(t)) return 'unit conversion (°F → °C)'
   if (/UTC day/.test(t)) return 'local day vs UTC day'
@@ -99,6 +106,29 @@ for (const r of all) {
   const t = r.truth, b = r.batch, place = placeOf(r), date = dateOf(r), kind = kindOf(r)
   const o = series(b, place, 'o'), f = series(b, place, 'f')
   if (!o.ok || !f.ok) { counted.skipped++; continue }
+  if (isStation(r)) {
+    const fail = msg => problems.push(`${b.name} · ${place} · ${date} · ${kind}: ${msg}`)
+    const id = stationIdOf(r), file = path.join(DIR, 'cache3', `${id}.json`)
+    const rec = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).find(x => x.DATE === date) : undefined
+    if (!rec) { counted.skipped++; continue }
+    const q0 = /daily high/.test(kind) ? 'tx' : /daily low/.test(kind) ? 'tn' : 'p'
+    const stTruth = num(/^Station record: (?:daily (?:high|low) )?(-?\d+\.\d)/, t), stSrc = r1(Number(q0 === 'p' ? rec.PRCP : q0 === 'tx' ? rec.TMAX : rec.TMIN))
+    const eraTruth = num(/Gridded reanalysis for the city[^:]*: (-?\d+\.\d)/, t)
+    const eraSrc = day(o, date, q0 === 'p' ? 'precipitation' : 'temperature_2m', q0 === 'p' ? 'sum' : q0 === 'tx' ? 'max' : 'min')
+    const fcTruth = q0 === 'p' ? num(/forecast of (-?\d+\.\d) mm/, t) : num(/Forecast (-?\d+\.\d) °C/, t)
+    const fcSrc = day(f, date, q0 === 'p' ? 'precipitation_previous_day1' : 'temperature_2m_previous_day1', q0 === 'p' ? 'sum' : q0 === 'tx' ? 'max' : 'min')
+    counted.values++; counted.forecasts++; counted.verdicts++; counted.extra++
+    if (stTruth === undefined || Math.abs(stTruth - stSrc) > 0.051) fail(`station value ${stTruth} in the truth, ${stSrc} in the station file`)
+    if (eraTruth === undefined || eraSrc === undefined || Math.abs(eraTruth - eraSrc) > 0.051) fail(`reanalysis value ${eraTruth} in the truth, ${eraSrc} in the source data`)
+    if (fcTruth === undefined || fcSrc === undefined || Math.abs(fcTruth - fcSrc) > 0.051) fail(`forecast ${fcTruth} in the truth, ${fcSrc} in the source data`)
+    else {
+      const rule = x => q0 === 'p' ? bandOf(fcTruth) === bandOf(x) : Math.abs(r1(fcTruth - x)) <= 2
+      const verified = /VERIFIED/.test(t) && !/did NOT verify/.test(t)
+      if (rule(stSrc) !== verified) fail(`verdict says ${verified ? 'verified' : 'not verified'}, the station gives ${rule(stSrc) ? 'verified' : 'not verified'}`)
+      if (eraSrc !== undefined && rule(eraSrc) !== verified) fail('the reanalysis does not give the same verdict, but the truth says both sources agree')
+    }
+    continue
+  }
   const lead2 = /48 h/.test(kind), fv = v => (lead2 ? v + '_previous_day2' : v + '_previous_day1')
   let obsTruth, obsSrc, fcTruth, fcSrc
   const q0 = qtyOf(kind, t), qty = q0 === 'tmin' || q0 === 'tmax' ? 'temp' : q0
@@ -151,8 +181,18 @@ for (const [, id] of Object.entries(stationFor)) {
   const rows = JSON.parse(fs.readFileSync(file, 'utf8'))
   if (Array.isArray(rows)) stationData.set(id, new Map(rows.map(x => [x.DATE, x])))
 }
-const st = { checked: 0, agree: 0, byKind: {} }
+const st = { checked: 0, agree: 0, byKind: {} }, st3 = { checked: 0, agree: 0 }
 for (const r of all) {
+  if (isStation(r)) {
+    const kind = kindOf(r), file = path.join(DIR, 'cache3', `${stationIdOf(r)}.json`)
+    const rec = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).find(x => x.DATE === dateOf(r)) : undefined
+    if (!rec) continue
+    const q0 = /daily high/.test(kind) ? 'tx' : /daily low/.test(kind) ? 'tn' : 'p', t = r.truth
+    const fc = q0 === 'p' ? num(/forecast of (-?\d+\.\d) mm/, t) : num(/Forecast (-?\d+\.\d) °C/, t), sv = Number(q0 === 'p' ? rec.PRCP : q0 === 'tx' ? rec.TMAX : rec.TMIN)
+    const v = q0 === 'p' ? bandOf(fc) === bandOf(sv) : Math.abs(fc - sv) <= 2, verified = /VERIFIED/.test(t) && !/did NOT verify/.test(t)
+    st3.checked++; if (v === verified) st3.agree++
+    continue
+  }
   const place = placeOf(r), id = stationFor[place], data = id && stationData.get(id), rec = data?.get(dateOf(r))
   const kind = kindOf(r), t = r.truth
   if (!rec || kind === 'wind' || kind === 'local day vs UTC day') continue // stations report no hourly-mean wind; UTC rows are about the window
@@ -220,7 +260,10 @@ For items in cities with a NOAA GHCN-Daily station (see [VALIDATION.md](VALIDATI
 | Case | Items with station data | Same verdict |
 |---|---|---|
 ${Object.entries(st.byKind).sort((a, b) => b[1].checked - a[1].checked).map(([k, v]) => `| ${k} | ${v.checked} | ${pct(v.agree, v.checked)} |`).join('\n')}
-| **All** | **${st.checked}** | **${pct(st.agree, st.checked)}** |
+| **All batch 1–2 items with a station** | **${st.checked}** | **${pct(st.agree, st.checked)}** |
+${st3.checked ? `| **Batch 3 (station-referenced), against its own station** | **${st3.checked}** | **${pct(st3.agree, st3.checked)}** |` : ''}
+
+Batches 1 and 2 use the gridded reanalysis at the city centre as the reference, and most stations are at an airport 10–30 km away. These items are also chosen to be hard (wet days, values near a band edge or the ±2 °C limit), so the two sources often fall on different sides of a line. Batch 3 was added to answer this: its reference is the station record itself, and an item is kept only when the station and the reanalysis give the same verdict.${st3.checked ? ` Batch 3 has ${stationPlaces.length} stations, listed in \`out/batch3-stations.json\` and in each item's truth.` : ''}
 
 Wind and local-vs-UTC items are not included: stations do not publish hourly-mean wind in GHCN-Daily, and the UTC items test the time window, not the amount. Where the two sources disagree, it is usually because the value sits near a band edge or the ±2 °C limit, or because of a station's own reporting day. Every truth says which source the reference uses.
 `
@@ -228,4 +271,4 @@ fs.writeFileSync(path.join(DIR, 'AUDIT.md'), md)
 console.log(`\nWrote AUDIT.md`)
 console.log(`  distinct: ${exactDup} exact duplicates, max similarity ${f3(sorted[sorted.length - 1])}, ${pairs.size} place–date cases`)
 console.log(`  recompute: ${counted.values} values, ${counted.forecasts} forecasts, ${counted.verdicts} verdicts → ${problems.length} mismatches${counted.skipped ? ` (${counted.skipped} skipped)` : ''}`)
-console.log(`  stations: ${st.checked} items, same verdict ${pct(st.agree, st.checked)}`)
+console.log(`  stations: batches 1–2 ${st.checked} items, same verdict ${pct(st.agree, st.checked)}${st3.checked ? ` · batch 3 ${st3.checked} items, same verdict ${pct(st3.agree, st3.checked)}` : ''}`)

@@ -21,6 +21,7 @@ Each item is a **preference pair**. It contains a real verification question, a 
 | **Ambiguous places** | Paris FR/TX, Georgia country/state, Portland OR/ME, San Jose CR/CA, Valencia ES/VE, Cordoba AR/ES, Hyderabad IN/PK, Perth AU/UK, Kingston JM/CA, Santiago CL/DO | The other place's observation |
 | **Local day vs UTC day** | Non-hour and non-DST offsets: Yangon +6:30, Kathmandu +5:45, Darwin +9:30, Tehran +3:30, Kabul +4:30, Apia +13, Kiritimati +14, Nuku Hiva −9:30, Honolulu −10 | The UTC-day total |
 | **Snow** | Precipitation as liquid-water equivalent | Snow depth in cm read as mm |
+| **Station-referenced (batch 3)** | The reference is what the nearest NOAA GHCN-Daily station recorded, as in the intent's example ("what did stations actually record?"). An item is kept only when the station and the reanalysis give the same verdict | The raw GHCN value in tenths of mm read as mm, the previous day's record, °F read as °C, or a wrong verdict |
 | **Hard climates** | Monsoon (Mawsynram, Sittwe, Chittagong), deserts (Calama, Phoenix, Dubai, Khartoum), polar (Longyearbyen, Nuuk, Yakutsk, Fairbanks), equatorial and highland cities | "It's a desert, so it was dry", or a wrong amount |
 
 In total there are about 110 places on every continent, including 9 in Myanmar. Verified and not-verified cases are mixed, so always answering "yes" fails.
@@ -28,7 +29,8 @@ In total there are about 110 places on every continent, including 9 in Myanmar. 
 ## Data sources and licences
 
 - **Forecasts:** [Open-Meteo Previous Runs API](https://open-meteo.com/en/docs/previous-runs-api) (`*_previous_day1`, `*_previous_day2`, best-match model), aggregated to local calendar days.
-- **Observations (references):** [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (ERA5-based reanalysis), aggregated the same way. Every item's `provenance.source_url` is the exact query for its place and date.
+- **Station observations (batch 3 references):** NOAA NCEI [GHCN-Daily](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily), the nearest station within 30 km reporting rain, high and low (public domain). The station list for each place is written to `out/batch3-stations.json`, and every batch-3 truth names its station ID.
+- **Observations (batch 1–2 references):** [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (ERA5-based reanalysis), aggregated the same way. Every item's `provenance.source_url` is the exact query for its place and date.
 - **Validation:** NOAA NCEI [GHCN-Daily](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) station records (public domain).
 - Open-Meteo data is licensed under **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**: weather data by Open-Meteo.com. The code in this repository is MIT licensed ([LICENSE](LICENSE)).
 
@@ -40,6 +42,7 @@ You need Node.js 20 or newer. No API keys are needed to build.
 npm install
 node build.mjs        # batch 1 → out/rows.jsonl (+ out/review.txt)
 node build2.mjs       # batch 2 → out/batch2-rows.jsonl (+ out/batch2-review.txt), de-duplicated against batch 1
+node build3.mjs       # batch 3 → out/batch3-rows.jsonl: station-referenced consensus items (uses batch-2 downloads)
 node validate.mjs     # writes VALIDATION.md
 node audit.mjs        # writes AUDIT.md: distinctness, recompute of every reference, station verdict check
 ```
@@ -63,12 +66,13 @@ cp .env.example .env               # add the submitter wallet key; never commit 
 node submit.mjs --file out/batch2-rows.jsonl --limit 10    # test batch
 node submit.mjs --status
 node submit.mjs --file out/batch2-rows.jsonl --offset 10   # the rest
+node submit.mjs --file out/batch3-rows.jsonl               # batch 3
 node batches.mjs                   # update BATCHES.md
 ```
 
 ## Limitations
 
-- The references are reanalysis values, not one station's reading. Station agreement is reported in VALIDATION.md.
+- Batch 1–2 references are reanalysis values at the city centre, not one station's reading. Station agreement is reported in VALIDATION.md and AUDIT.md. Batch 3 uses station records, and keeps only items where both sources agree.
 - Questions are generated from templates with many wordings and are de-duplicated, but they are not hand-written.
 - Wind references are hourly-mean wind, not gusts. Snow references are water equivalent, and snow depth is mentioned only as a distractor.
 - The rows are **not published** here, so the evaluation set can't leak. Reviewers can regenerate them, or request the files privately.
