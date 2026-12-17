@@ -8,6 +8,7 @@ Each item is a **preference pair**. It contains a real verification question, a 
 - **Batches and IDs:** [BATCHES.md](BATCHES.md)
 - **Reference validity vs NOAA stations:** [VALIDATION.md](VALIDATION.md)
 - **Independent audit (distinctness, every reference recomputed, station verdict check):** [AUDIT.md](AUDIT.md)
+- **Shortcut check with Telegraph's own dataset gate (version 1 failed, version 2 passes):** [GATE.md](GATE.md)
 
 ## What the material covers
 
@@ -45,6 +46,7 @@ node build2.mjs       # batch 2 → out/batch2-rows.jsonl (+ out/batch2-review.t
 node build3.mjs       # batch 3 → out/batch3-rows.jsonl: station-referenced consensus items (uses batch-2 downloads)
 node validate.mjs     # writes VALIDATION.md
 node audit.mjs        # writes AUDIT.md: distinctness, recompute of every reference, station verdict check
+node rebalance.mjs    # version 2 answers: same pattern and length for good and bad answers → out/fixed-rows.jsonl (see GATE.md)
 ```
 
 Downloads are cached, so a run that stops can be restarted. `node build.mjs --mock` and `node build2.mjs --mock` run offline with fake data, to test the pipeline only.
@@ -56,6 +58,7 @@ The output is deterministic: the same downloads always give the same rows, becau
 - Every row passes the documented pool checks: prompt 16–400 characters (the judge reads the first 400), truth at most 700 characters, `chosen` ≠ `rejected`, and `chosen` contains a number.
 - Near-duplicates are removed: prompts with a character-trigram similarity of 0.78 or more to any kept prompt, batch 1 included, are dropped. The pool rejects at 0.85.
 - In each `rejected` answer, the verdict is wrong, a number contradicts the reference, or the answer gives no usable figure. A consistency checker confirmed this for every row.
+- **No shortcuts:** in version 2 the good and bad answers share one sentence pattern, length and vocabulary. The worse answer differs only in a fact: a wrong value, unit conversion, place, time window or verdict. Telegraph's own dataset gate passes it: "pick the longer answer" 54%, bag-of-words probe 59%, 100% unique wrong answers, 0% train/test leakage. Version 1 failed that gate, and both results are in [GATE.md](GATE.md).
 - `audit.mjs` re-derives every observed value, forecast value and verdict from the raw hourly data with code separate from the generators, and checks every prompt against every other prompt in both batches. It was tested by planting wrong values and a flipped verdict, and it flagged each one. See [AUDIT.md](AUDIT.md).
 - Rain uses broad bands and temperature uses ±2 °C, so the gap between a reanalysis grid and a single gauge does not flip the reference verdict. See [VALIDATION.md](VALIDATION.md).
 
