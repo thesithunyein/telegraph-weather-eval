@@ -7,6 +7,7 @@ Each item is a **preference pair**. It contains a real verification question, a 
 - **Submitter wallet:** `0x1f533803076313E1f7F0c3CDf7c1b14621FcfD89`
 - **Batches and IDs:** [BATCHES.md](BATCHES.md)
 - **Reference validity vs NOAA stations:** [VALIDATION.md](VALIDATION.md)
+- **Independent audit (distinctness, every reference recomputed, station verdict check):** [AUDIT.md](AUDIT.md)
 
 ## What the material covers
 
@@ -40,6 +41,7 @@ npm install
 node build.mjs        # batch 1 → out/rows.jsonl (+ out/review.txt)
 node build2.mjs       # batch 2 → out/batch2-rows.jsonl (+ out/batch2-review.txt), de-duplicated against batch 1
 node validate.mjs     # writes VALIDATION.md
+node audit.mjs        # writes AUDIT.md: distinctness, recompute of every reference, station verdict check
 ```
 
 Downloads are cached, so a run that stops can be restarted. `node build.mjs --mock` and `node build2.mjs --mock` run offline with fake data, to test the pipeline only.
@@ -51,6 +53,7 @@ The output is deterministic: the same downloads always give the same rows, becau
 - Every row passes the documented pool checks: prompt 16–400 characters (the judge reads the first 400), truth at most 700 characters, `chosen` ≠ `rejected`, and `chosen` contains a number.
 - Near-duplicates are removed: prompts with a character-trigram similarity of 0.78 or more to any kept prompt, batch 1 included, are dropped. The pool rejects at 0.85.
 - In each `rejected` answer, the verdict is wrong, a number contradicts the reference, or the answer gives no usable figure. A consistency checker confirmed this for every row.
+- `audit.mjs` re-derives every observed value, forecast value and verdict from the raw hourly data with code separate from the generators, and checks every prompt against every other prompt in both batches. It was tested by planting wrong values and a flipped verdict, and it flagged each one. See [AUDIT.md](AUDIT.md).
 - Rain uses broad bands and temperature uses ±2 °C, so the gap between a reanalysis grid and a single gauge does not flip the reference verdict. See [VALIDATION.md](VALIDATION.md).
 
 ## Upload (contributor only)
