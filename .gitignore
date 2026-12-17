@@ -1,0 +1,6 @@
+node_modules/
+.env
+cache/
+cache2/
+cache-validate/
+out/

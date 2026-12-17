@@ -1,0 +1,18 @@
+{
+  "name": "weather-forecast-verify-eval",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Evaluation material for Telegraph WEATHER_FORECAST_VERIFY_GENERAL, built from archived day-ahead forecasts and reanalysis observations.",
+  "scripts": {
+    "build": "node build.mjs",
+    "build2": "node build2.mjs",
+    "validate": "node validate.mjs",
+    "batches": "node batches.mjs",
+    "test": "node build.mjs --mock && node build2.mjs --mock"
+  },
+  "dependencies": {
+    "viem": "2.58.0"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,75 @@
+# Weather forecast verification: evaluation pool material
+
+Evaluation material for the Telegraph intent **`WEATHER_FORECAST_VERIFY_GENERAL`**, Season II Part 2, **Mission 06: Resources & Agriculture** ([issue #194](https://github.com/telegraphprotocol/bounties/issues/194)).
+
+Each item is a **preference pair**. It contains a real verification question, a reference answer (`truth`) taken from observed data, a correct answer (`chosen`) and a realistic wrong answer (`rejected`). Judges and adapters learn to prefer the answer that is right about **what was actually observed** and **whether the forecast verified**.
+
+- **Submitter wallet:** `0x1f533803076313E1f7F0c3CDf7c1b14621FcfD89`
+- **Batches and IDs:** [BATCHES.md](BATCHES.md)
+- **Reference validity vs NOAA stations:** [VALIDATION.md](VALIDATION.md)
+
+## What the material covers
+
+| Case | What it tests | Typical wrong answer |
+|---|---|---|
+| Forecast–outcome, day ahead (batch 1) | Rain band and ±2 °C high/low checks, 42 cities, Feb 2024 – Oct 2025 | Wrong verdict, invented number, vague answer with no number |
+| Two days ahead (48 h) | The same checks for a longer lead time | Wrong verdict, or "can't be verified" |
+| Wind | Peak hourly-mean 10 m wind, ±10 km/h | m/s value read as km/h |
+| **Unit conversion: inches** | Forecast in inches, observations in mm | Inches treated as millimetres |
+| **Unit conversion: °F** | Forecast in °F, observations in °C | °F compared with °C directly, or the conversion done wrong |
+| **Ambiguous places** | Paris FR/TX, Georgia country/state, Portland OR/ME, San Jose CR/CA, Valencia ES/VE, Cordoba AR/ES, Hyderabad IN/PK, Perth AU/UK, Kingston JM/CA, Santiago CL/DO | The other place's observation |
+| **Local day vs UTC day** | Non-hour and non-DST offsets: Yangon +6:30, Kathmandu +5:45, Darwin +9:30, Tehran +3:30, Kabul +4:30, Apia +13, Kiritimati +14, Nuku Hiva −9:30, Honolulu −10 | The UTC-day total |
+| **Snow** | Precipitation as liquid-water equivalent | Snow depth in cm read as mm |
+| **Hard climates** | Monsoon (Mawsynram, Sittwe, Chittagong), deserts (Calama, Phoenix, Dubai, Khartoum), polar (Longyearbyen, Nuuk, Yakutsk, Fairbanks), equatorial and highland cities | "It's a desert, so it was dry", or a wrong amount |
+
+In total there are about 110 places on every continent, including 9 in Myanmar. Verified and not-verified cases are mixed, so always answering "yes" fails.
+
+## Data sources and licences
+
+- **Forecasts:** [Open-Meteo Previous Runs API](https://open-meteo.com/en/docs/previous-runs-api) (`*_previous_day1`, `*_previous_day2`, best-match model), aggregated to local calendar days.
+- **Observations (references):** [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (ERA5-based reanalysis), aggregated the same way. Every item's `provenance.source_url` is the exact query for its place and date.
+- **Validation:** NOAA NCEI [GHCN-Daily](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) station records (public domain).
+- Open-Meteo data is licensed under **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**: weather data by Open-Meteo.com. The code in this repository is MIT licensed ([LICENSE](LICENSE)).
+
+## Reproduce
+
+You need Node.js 20 or newer. No API keys are needed to build.
+
+```sh
+npm install
+node build.mjs        # batch 1 → out/rows.jsonl (+ out/review.txt)
+node build2.mjs       # batch 2 → out/batch2-rows.jsonl (+ out/batch2-review.txt), de-duplicated against batch 1
+node validate.mjs     # writes VALIDATION.md
+```
+
+Downloads are cached, so a run that stops can be restarted. `node build.mjs --mock` and `node build2.mjs --mock` run offline with fake data, to test the pipeline only.
+
+The output is deterministic: the same downloads always give the same rows, because dates and wording are chosen by seeded random numbers.
+
+## Quality checks built in
+
+- Every row passes the documented pool checks: prompt 16–400 characters (the judge reads the first 400), truth at most 700 characters, `chosen` ≠ `rejected`, and `chosen` contains a number.
+- Near-duplicates are removed: prompts with a character-trigram similarity of 0.78 or more to any kept prompt, batch 1 included, are dropped. The pool rejects at 0.85.
+- In each `rejected` answer, the verdict is wrong, a number contradicts the reference, or the answer gives no usable figure. A consistency checker confirmed this for every row.
+- Rain uses broad bands and temperature uses ±2 °C, so the gap between a reanalysis grid and a single gauge does not flip the reference verdict. See [VALIDATION.md](VALIDATION.md).
+
+## Upload (contributor only)
+
+```sh
+cp .env.example .env               # add the submitter wallet key; never commit .env
+node submit.mjs --file out/batch2-rows.jsonl --limit 10    # test batch
+node submit.mjs --status
+node submit.mjs --file out/batch2-rows.jsonl --offset 10   # the rest
+node batches.mjs                   # update BATCHES.md
+```
+
+## Limitations
+
+- The references are reanalysis values, not one station's reading. Station agreement is reported in VALIDATION.md.
+- Questions are generated from templates with many wordings and are de-duplicated, but they are not hand-written.
+- Wind references are hourly-mean wind, not gusts. Snow references are water equivalent, and snow depth is mentioned only as a distractor.
+- The rows are **not published** here, so the evaluation set can't leak. Reviewers can regenerate them, or request the files privately.
+
+## Telegraph MCP usage
+
+The mission request was made through `@telegraphprotocol/telegraph-protocol-mcp` v2.4.0 over MCP stdio, using `telegraph_find_intents`, `telegraph_intent`, `telegraph_find_miners` and `telegraph_ask_miner`, for `WEATHER_FORECAST_VERIFY_GENERAL`, Yangon, 2026-12-16. It was answered by miner `zk-wxobs` for $0.01, with receipt `0xee28c192107a82008c9a54adc9b22aaae5082996db3c5fb2e3b89fd470b0b3a0`. The evidence is in [issue #194](https://github.com/telegraphprotocol/bounties/issues/194).
