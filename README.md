@@ -4,7 +4,9 @@ Evaluation material for the Telegraph intent **`WEATHER_FORECAST_VERIFY_GENERAL`
 
 Each item is a **preference pair**. It contains a real verification question, a reference answer (`truth`) taken from observed data, a correct answer (`chosen`) and a realistic wrong answer (`rejected`). Judges and adapters learn to prefer the answer that is right about **what was actually observed** and **whether the forecast verified**.
 
-- **Submitter wallet:** `0x1f533803076313E1f7F0c3CDf7c1b14621FcfD89`
+- **Submitter wallet (v2, active, linked to Anjoman):** `0x7A35f63F81357DaDE2cff8f5699b935786Aa9Da2`
+- **Superseded v1 wallet (historical):** `0x1f533803076313E1f7F0c3CDf7c1b14621FcfD89` (replaced by v2 after maintainer confirmation on Discord: "hey you can just resubmit, thanks")
+- **Contribution inventory (v2):** 985 distinct preference pairs (`out/fixed-rows.jsonl`), 11 signed NDJSON batches, all `HTTP 200` / `signed: true` / `duplicate: 0` / `rejected: 0` (queued in `material_check_pending`, `activation_epoch: 308`)
 - **Batches and IDs:** [BATCHES.md](BATCHES.md)
 - **Reference validity vs NOAA stations:** [VALIDATION.md](VALIDATION.md)
 - **Independent audit (distinctness, every reference recomputed, station verdict check):** [AUDIT.md](AUDIT.md)
@@ -64,13 +66,14 @@ The output is deterministic: the same downloads always give the same rows, becau
 
 ## Upload (contributor only)
 
+Version 2 (`out/fixed-rows.jsonl`, built by `rebalance.mjs`) is the sole active submitted material. Every batch is signed with the Anjoman-linked submitter wallet (`0x7A35f63F81357DaDE2cff8f5699b935786Aa9Da2`).
+
 ```sh
-cp .env.example .env               # add the submitter wallet key; never commit .env
-node submit.mjs --file out/batch2-rows.jsonl --limit 10    # test batch
-node submit.mjs --status
-node submit.mjs --file out/batch2-rows.jsonl --offset 10   # the rest
-node submit.mjs --file out/batch3-rows.jsonl               # batch 3
-node batches.mjs                   # update BATCHES.md
+cp .env.example .env                                         # add the submitter wallet key; never commit .env
+node rebalance.mjs                                           # writes out/fixed-rows.jsonl (985 shortcut-free v2 pairs)
+node submit.mjs --file out/fixed-rows.jsonl --limit 10       # test batch
+node submit.mjs --file out/fixed-rows.jsonl --offset 10 --limit 100   # upload remaining rows in 100-row chunks
+node submit.mjs --status                                     # inspect pool and material_check status
 ```
 
 ## Limitations
