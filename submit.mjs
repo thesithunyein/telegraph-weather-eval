@@ -12,7 +12,9 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { privateKeyToAccount } from 'viem/accounts'
 
-const INTENT = 'WEATHER_FORECAST_VERIFY_GENERAL'
+const args0 = process.argv.slice(2)
+const arg0 = (n, d) => { const i = args0.indexOf(n); return i >= 0 ? args0[i + 1] : d }
+const INTENT = arg0('--intent', 'WEATHER_FORECAST_VERIFY_GENERAL')
 const CHAIN_ID = 11155111
 const DIR = process.cwd()
 const args = process.argv.slice(2)

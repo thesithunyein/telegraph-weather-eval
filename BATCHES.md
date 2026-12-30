@@ -30,6 +30,25 @@ Note: batch 1 (rows 1-10, identical SHA-256 `2e4b9025...`) was accidentally sent
 
 Pool status for `WEATHER_FORECAST_VERIFY_GENERAL` on 2026-12-30 UTC (all contributors, not only this one): `{"admitted":250,"eligible":11008,"quarantine":9950,"rejected":173,"superseded":12}`, 24 submitters (23 eligible), `corpus_version: a4b9d7e416103528710385857c52259bf8e6eb30242b920f7d3b87677a78d44f`, `activation_epoch: 308`.
 
+## Active submission: `WEATHER_FORECAST_GENERAL` (`out/forecast-general-rows.jsonl`)
+
+Submitter (linked to Anjoman): `0x7A35f63F81357DaDE2cff8f5699b935786Aa9Da2`
+
+Complementary second Intent reusing the verified Open-Meteo and NOAA GHCN-Daily records (`build-forecast-general.mjs`, `rain 118 / high 153 / low 40 / wind 39`, `unique neg 350/350 (100.0%)`, mean length `96/96 chars`, trigram dedupe `< 0.72`). Every chunk returned `HTTP 200`, `signed: true`, `duplicate: 0`, and `rejected: 0`.
+
+| # | Uploaded (UTC) | Source file | Rows | Count | Batch ID (body SHA-256) | HTTP | Status |
+|---|---|---|---|---|---|---|---|
+| 1 | 2026-12-30 07:05:38 | forecast-general-rows.jsonl | 1-10 | 10 | `d6e5b50a1c92e9c90ce5ee0b2c9cdc66c4b49635be70c6842a96b84964068309` | 200 | accepted (`material_check_pending`) |
+| 2 | 2026-12-30 07:06:01 | forecast-general-rows.jsonl | 11-110 | 100 | `3703683b669dc1d93a5cde96ebce4f52b3b7fda6ce2b8dfbc047f430fb77f6b0` | 200 | accepted (`material_check_pending`) |
+| 3 | 2026-12-30 07:06:03 | forecast-general-rows.jsonl | 111-210 | 100 | `fd5233b4f36e732ce949fd978345f1f91fab9e02c8b0ffc1f79ceb4a19066760` | 200 | accepted (`material_check_pending`) |
+| 4 | 2026-12-30 07:06:05 | forecast-general-rows.jsonl | 211-310 | 100 | `ad0305e23f5cd318f58490c7ea9b105c17f2f32ed374fa58f175b9247b2c1c65` | 200 | accepted (`material_check_pending`) |
+| 5 | 2026-12-30 07:06:07 | forecast-general-rows.jsonl | 311-350 | 40 | `39ca0ead49d384d71bc01b6adb53b959576b427db3276f9e9cf56330ee7c5964` | 200 | accepted (`material_check_pending`) |
+
+**Total `WEATHER_FORECAST_GENERAL` uploaded: 350 distinct rows (5 unique batches, 0 rejected, 0 duplicates).**
+**Combined active total across both Intents: 1,335 distinct rows (16 unique signed batches).**
+
+Pool status for `WEATHER_FORECAST_GENERAL` on 2026-12-30 UTC (all contributors): `{"eligible":1008,"quarantine":664,"rejected":10}`, 17 submitters (15 eligible), `corpus_version: 0d1c5727d2b8a1cfcb016308d40cd01ff12e55283cd49e5ee945dc18546d3e14`, `activation_epoch: 306`, `pending_check: 350 (oldest_seconds: 32)`.
+
 ## Superseded submission: v1 (historical only)
 
 Submitter: `0x1f533803076313E1f7F0c3CDf7c1b14621FcfD89` (old wallet, replaced by v2 above after v1 failed the dataset gate; see [GATE.md](GATE.md)).
