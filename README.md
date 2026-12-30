@@ -14,6 +14,15 @@ Each item is a **preference pair**. It contains a real verification question, a 
 - **Independent audit (distinctness, every reference recomputed, station verdict check):** [AUDIT.md](AUDIT.md)
 - **Shortcut check with Telegraph's own dataset gate (version 1 failed, version 2 passes):** [GATE.md](GATE.md)
 
+
+## For judges (30-second check)
+
+1. **Active inventory:** 1,335 distinct real-data preference pairs across 2 complementary weather Intents (`WEATHER_FORECAST_VERIFY_GENERAL` 985 v2 + `WEATHER_FORECAST_GENERAL` 350), 16 signed NDJSON batches, all `HTTP 200`, `duplicate: 0`, `rejected: 0`.
+2. **Wallet & batch proofs:** Anjoman-linked submitter `0x7A35f63F81357DaDE2cff8f5699b935786Aa9Da2` -> see [BATCHES.md](BATCHES.md) for all 16 SHA-256 batch IDs (and superseded v1 history).
+3. **Anti-shortcut & audit checks:** [GATE.md](GATE.md) (v1 FAIL -> v2 PASS: unique neg 100.0%, length 53.7%, leak 0.0%, probe 59.1%), [AUDIT.md](AUDIT.md) (985/985 recomputed, 0 mismatches), [VALIDATION.md](VALIDATION.md).
+4. **Live MCP receipt:** `0xee28c192107a82008c9a54adc9b22aaae5082996db3c5fb2e3b89fd470b0b3a0` (`@telegraphprotocol/telegraph-protocol-mcp` v2.4.0, Yangon 2026-12-16, miner `zk-wxobs`, $0.01).
+5. **Reproduce offline/locally:** `node build.mjs && node build2.mjs && node build3.mjs && node rebalance.mjs && node build-forecast-general.mjs` (raw `out/` rows stay gitignored to prevent leakage).
+
 ## What the material covers
 
 | Case | What it tests | Typical wrong answer |
